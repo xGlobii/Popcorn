@@ -2,8 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Popcorn.Api.Services;
 using Popcorn.Shared.Dto;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
 
 namespace Popcorn.Api.Controllers
 {
@@ -37,19 +35,18 @@ namespace Popcorn.Api.Controllers
 			var result = await _authService.Login(dto);
 
 			if (result != null)
-				return Ok(result);
-			else
-				return Unauthorized();
-		}
+			{
+				var options = new CookieOptions
+				{
+					Expires = result.ValieDue,
+					HttpOnly = true,
+					Secure = true,
+					SameSite = SameSiteMode.None
+				};
 
-		[HttpPost]
-		[Route("refresh")]
-		public async Task<ActionResult<AuthTokensDto>> Refresh([FromBody] AuthTokensDto dto)
-		{
-			var result = await _authService.Refresh(dto);
-
-			if (result != null)
-				return Ok(result);
+				Response.Cookies.Append("session", result.SessionId, options);
+				return Ok();
+			}
 			else
 				return Unauthorized();
 		}
@@ -59,12 +56,9 @@ namespace Popcorn.Api.Controllers
 		[Route("logout")]
 		public async Task<ActionResult> Logout()
 		{
-			if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out Guid userId))
-				return BadRequest();
-			if (!Guid.TryParse(User.FindFirstValue(JwtRegisteredClaimNames.Sid), out Guid sessionId))
-				return BadRequest();
+			var sessionId = ""; // Here will be sessionId from cookie
 
-			var result = await _authService.Logout(userId, sessionId);
+			var result = await _authService.Logout(sessionId);
 
 			if (result)
 				return Ok();

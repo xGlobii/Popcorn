@@ -3,11 +3,10 @@
 	public class UserSession
 	{
 		public int Id { get; set; }
-		public string RefreshToken { get; set; } = string.Empty;
-		public DateTime ExpireAt { get; set; }
-		public bool IsRevoked { get; set; } = false;
+		public string SessionIdHash { get; set; } = string.Empty;
+		public DateTime ValidDue { get; set; } = DateTime.UtcNow;
+		public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 		public Guid UserId { get; set; }
 		public User? User { get; set; }
-		public Guid SessionId { get; set; }
 	}
 }

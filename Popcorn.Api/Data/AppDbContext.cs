@@ -33,10 +33,17 @@ namespace Popcorn.Api.Data
 				.Property(u => u.Username)
 				.HasMaxLength(50)
 				.IsRequired();
+
 			modelBuilder.Entity<UserSession>()
 				.HasOne(u => u.User)
 				.WithMany(u => u.Sessions)
 				.HasForeignKey(u => u.UserId);
+			modelBuilder.Entity<UserSession>()
+				.HasIndex(us => us.SessionIdHash)
+				.IsUnique();
+			modelBuilder.Entity<UserSession>()
+				.Property(us => us.SessionIdHash)
+				.HasMaxLength(64);
 
 			modelBuilder.Entity<ActivityItem>()
 				.HasOne(u => u.User)
