@@ -14,16 +14,16 @@ namespace Popcorn.Client
 			builder.RootComponents.Add<App>("#app");
 			builder.RootComponents.Add<HeadOutlet>("head::after");
 
-			builder.Services.AddTransient<TokenDelegationHandler>();
+			builder.Services.AddTransient<CookieDelegationHandler>();
 
 			builder.Services.AddHttpClient("Api", options =>
 			options.BaseAddress = new Uri("https://localhost:7177"))
-				.AddHttpMessageHandler<TokenDelegationHandler>();
+				.AddHttpMessageHandler<CookieDelegationHandler>();
 
 			builder.Services.AddAuthorizationCore();
-			builder.Services.AddScoped<TokenAuthenticationStateProvider>();
+			builder.Services.AddScoped<CookieAuthenticationStateProvider>();
 			builder.Services.AddScoped<AuthenticationStateProvider>(provider => 
-			provider.GetRequiredService<TokenAuthenticationStateProvider>());
+			provider.GetRequiredService<CookieAuthenticationStateProvider>());
 
 			builder.Services.AddScoped(sp => sp.GetRequiredService<IHttpClientFactory>().CreateClient("Api"));
 
