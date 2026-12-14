@@ -1,16 +1,10 @@
-
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.Net.Http.Headers;
 using Popcorn.Api.Data;
 using Popcorn.Api.Handlers;
 using Popcorn.Api.Services;
 using Scalar.AspNetCore;
-using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
-using System.Text;
 
 namespace Popcorn.Api
 {
