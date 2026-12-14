@@ -1,9 +1,9 @@
 ﻿<div class="row">
 	<div class="col-1 mx-auto">
 		<nav aria-label="...">
-			<ul class="pagination">
+			<ul class="pagination justify-content-center">
 				<li class="page-item"><a href="@(GenerateUrl(Math.Max(1, CurrentPage - 1)))" class="page-link"><span class="page-text">Previous</span></a></li>
-				@for (int i = 1; i <= TotalPages; i++)
+				@for (int i = Math.Max(1, CurrentPage - 3); i <= Math.Min(CurrentPage + 3, TotalPages); i++)
 				{
 					var pageElement = i;
 					<li class="page-item"><NavLink class="page-link" href="@(GenerateUrl(pageElement))"><span class="page-text">@pageElement</span></NavLink></li>

@@ -26,7 +26,9 @@ else
 				}
 			</div>
 		</div>
-		<Pagination CurrentPage="@Response.Page" TotalPages="@Response.TotalPages" Url="@GenerateUrl(MediaType, Query)" />
+		<div class="mx-auto">
+			<Pagination CurrentPage="@Response.Page" TotalPages="@Response.TotalPages" Url="@GenerateUrl(MediaType, Query)" />
+		</div>
 	</div>
 }
 
