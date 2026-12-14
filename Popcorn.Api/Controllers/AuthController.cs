@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Popcorn.Api.Services;
 using Popcorn.Shared.Dto;
+using System.Security.Claims;
 
 namespace Popcorn.Api.Controllers
 {
@@ -41,7 +42,7 @@ namespace Popcorn.Api.Controllers
 					Expires = result.ValieDue,
 					HttpOnly = true,
 					Secure = true,
-					SameSite = SameSiteMode.None
+					SameSite = SameSiteMode.Lax
 				};
 
 				Response.Cookies.Append("session", result.SessionId, options);
@@ -51,19 +52,41 @@ namespace Popcorn.Api.Controllers
 				return Unauthorized();
 		}
 
-		[Authorize]
+		[Authorize, HttpGet, Route("me")]
+		public MeDto Me()
+		{
+			Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out Guid userId);
+
+			var dto = new MeDto
+			{
+				UserId = userId,
+				Username = User.FindFirstValue(ClaimTypes.Name) ?? ""
+			};
+
+			return dto;
+		}
+
 		[HttpPost]
 		[Route("logout")]
 		public async Task<ActionResult> Logout()
 		{
-			var sessionId = ""; // Here will be sessionId from cookie
+			Request.Cookies.TryGetValue("session", out var sessionId);
 
-			var result = await _authService.Logout(sessionId);
-
-			if (result)
+			if (sessionId == null)
 				return Ok();
-			else
-				return BadRequest();
+
+			await _authService.Logout(sessionId);
+
+			var options = new CookieOptions
+			{
+				SameSite = SameSiteMode.Lax,
+				Secure = true,
+				HttpOnly = true
+			};
+
+			Response.Cookies.Delete("session", options);
+
+			return Ok();
 		}
 	}
 }

@@ -85,9 +85,15 @@ namespace Popcorn.Api.Services
 
 			return null;
 		}
-		public async Task<bool> Logout(string sessionId)
+		public async Task Logout(string sessionId)
 		{
-			return await _dbContext.UserSessions.AnyAsync(us => us.SessionIdHash == Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sessionId))));
+			var session = await _dbContext.UserSessions.FirstOrDefaultAsync(us => us.SessionIdHash == Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sessionId))));
+
+			if (session == null)
+				return;
+
+			_dbContext.Remove(session);
+			await _dbContext.SaveChangesAsync();
 		}
 	}
 }

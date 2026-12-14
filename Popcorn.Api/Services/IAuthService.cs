@@ -7,6 +7,6 @@ namespace Popcorn.Api.Services
 	{
 		public Task<bool> Register(RegisterDto dto);
 		public Task<CookieSessionDto?> Login(LoginDto dto);
-		public Task<bool> Logout(string sessionId);
+		public Task Logout(string sessionId);
 	}
 }

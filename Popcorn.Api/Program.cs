@@ -1,9 +1,11 @@
 
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Net.Http.Headers;
 using Popcorn.Api.Data;
+using Popcorn.Api.Handlers;
 using Popcorn.Api.Services;
 using Scalar.AspNetCore;
 using System.IdentityModel.Tokens.Jwt;
@@ -19,13 +21,6 @@ namespace Popcorn.Api
 			var builder = WebApplication.CreateBuilder(args);
 
 			var corsPolicy = "PopcornApiPolicy";
-
-			var key = builder.Configuration["Auth:SecurityKey"];
-
-			if (key == null)
-				throw new ArgumentNullException("Security key is not set");
-
-			var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
 
 			// Add services to the container.
 
@@ -50,26 +45,17 @@ namespace Popcorn.Api
 			builder.Services.AddScoped<ILibraryService, LibraryService>();
 			builder.Services.AddScoped<IProfileService, ProfileService>();
 
-			builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
-			{
-				options.TokenValidationParameters = new TokenValidationParameters
-				{
-					ValidateIssuer = true,
-					ValidIssuer = "Popcorn",
-					ValidateAudience = true,
-					ValidAudience = "Popcorn.Api",
-					ValidateLifetime = true,
-					ValidateIssuerSigningKey = true,
-					IssuerSigningKey = securityKey,
-					ClockSkew = TimeSpan.Zero
-				};
-			});
+			builder.Services.AddAuthentication("session")
+				.AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>("session", null);
 
 			builder.Services.AddCors(options =>
 			{
 				options.AddPolicy(name: corsPolicy, policy =>
 				{
-					policy.WithOrigins("https://localhost:7224").AllowAnyMethod().AllowAnyHeader();
+					policy.WithOrigins("https://localhost:7224")
+						.AllowAnyMethod()
+						.AllowAnyHeader()
+						.AllowCredentials();
 				});
 			});
 
