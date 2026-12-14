@@ -54,6 +54,9 @@ namespace Popcorn.Api.Services
 			if (user == null)
 				return null;
 
+			if (user.HashedPassword == null)
+				return null;
+
 			if (BC.Verify(dto.Password, user.HashedPassword))
 			{
 				var sessionId = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));

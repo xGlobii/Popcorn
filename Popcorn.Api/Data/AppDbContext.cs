@@ -24,8 +24,13 @@ namespace Popcorn.Api.Data
 				.IsRequired();
 			modelBuilder.Entity<User>()
 				.Property(u => u.HashedPassword)
-				.HasMaxLength(100)
-				.IsRequired();
+				.HasMaxLength(100);
+			modelBuilder.Entity<User>()
+				.HasIndex(u => u.GoogleId)
+				.IsUnique();
+			modelBuilder.Entity<User>()
+				.Property(u => u.GoogleId)
+				.HasMaxLength(255);
 			modelBuilder.Entity<User>()
 				.HasIndex(u => u.Username)
 				.IsUnique();

@@ -40,7 +40,15 @@ namespace Popcorn.Api
 			builder.Services.AddScoped<IProfileService, ProfileService>();
 
 			builder.Services.AddAuthentication("session")
-				.AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>("session", null);
+				.AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>("session", null)
+				.AddCookie("External")
+				.AddGoogle(options =>
+				{
+					options.ClientId = builder.Configuration["Authentication:Google:ClientId"] ?? throw new NotImplementedException("Google Client Id is not set");
+					options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"] ?? throw new NotImplementedException("Google Secret is not set");
+					options.ClaimActions.MapJsonKey("email_verified", "email_verified");
+					options.SignInScheme = "External";
+				});
 
 			builder.Services.AddCors(options =>
 			{
